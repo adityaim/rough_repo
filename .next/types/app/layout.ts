@@ -1,4 +1,4 @@
-// File: C:\Users\bhard\Documents\GitHub\EventHive\src\app\layout.tsx
+// File: /Users/sameerrana/Documents/GitHub/rough_repo/src/app/layout.tsx
 import * as entry from '../../../src/app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

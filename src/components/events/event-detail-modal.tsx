@@ -1,84 +1,97 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useEventsStore } from '@/stores/events-store'
-import { useGamificationStore } from '@/stores/gamification-store'
-import { useNotifications } from '@/components/notifications/notification-system'
-import { Button } from '@/components/ui/button'
-import { formatDate, formatPrice } from '@/lib/utils'
-import { 
-  X, 
-  Calendar, 
-  MapPin, 
-  Users, 
-  Tag, 
-  Star, 
-  Share2, 
+import { useState } from "react";
+import { useEventsStore } from "@/stores/events-store";
+import { useGamificationStore } from "@/stores/gamification-store";
+import { useNotifications } from "@/components/notifications/notification-system";
+import { Button } from "@/components/ui/button";
+import { formatDate, formatPrice } from "@/lib/utils";
+import {
+  X,
+  Calendar,
+  MapPin,
+  Users,
+  Tag,
+  Star,
+  Share2,
   Heart,
   MessageCircle,
   Ticket,
-  ExternalLink
-} from 'lucide-react'
+  ExternalLink,
+} from "lucide-react";
 
 export function EventDetailModal() {
-  const { selectedEvent, selectEvent, joinEvent } = useEventsStore()
-  const { incrementEventAttended } = useGamificationStore()
-  const { showPointsNotification } = useNotifications()
-  const [isJoining, setIsJoining] = useState(false)
-  const [hasJoined, setHasJoined] = useState(false)
+  const { selectedEvent, selectEvent, joinEvent } = useEventsStore();
+  const { incrementEventAttended } = useGamificationStore();
+  const { showPointsNotification } = useNotifications();
+  const [isJoining, setIsJoining] = useState(false);
+  const [hasJoined, setHasJoined] = useState(false);
 
-  if (!selectedEvent) return null
+  if (!selectedEvent) return null;
 
   const handleClose = () => {
-    selectEvent(null)
-  }
+    selectEvent(null);
+  };
 
   const handleJoinEvent = async () => {
-    setIsJoining(true)
+    setIsJoining(true);
     try {
-      await joinEvent(selectedEvent.id)
-      setHasJoined(true)
-      
+      await joinEvent(selectedEvent.id);
+      setHasJoined(true);
+
       // Trigger gamification rewards
-      incrementEventAttended(selectedEvent.location.city)
-      showPointsNotification(25, `Joined "${selectedEvent.title}"!`)
-      
+      incrementEventAttended(selectedEvent.location.city);
+      showPointsNotification(25, `Joined "${selectedEvent.title}"!`);
     } catch (error) {
-      console.error('Failed to join event:', error)
+      console.error("Failed to join event:", error);
     } finally {
-      setIsJoining(false)
+      setIsJoining(false);
     }
-  }
+  };
 
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
         title: selectedEvent.title,
         text: selectedEvent.description,
-        url: window.location.href
-      })
+        url: window.location.href,
+      });
     } else {
-      navigator.clipboard.writeText(window.location.href)
+      navigator.clipboard.writeText(window.location.href);
     }
-  }
+  };
 
   const handleJoinChat = () => {
     // TODO: Implement chat navigation
-    console.log('Join chat for event:', selectedEvent.id)
-  }
+    console.log("Join chat for event:", selectedEvent.id);
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in"
+      onClick={handleClose}
+    >
+      <div
+        className="relative bg-white dark:bg-gray-900 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scale-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button - Top Right Corner */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleClose();
+          }}
+          className="absolute top-4 right-4 z-50 p-2 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full shadow-lg transition-all hover:scale-110 hover:rotate-90 duration-200"
+          aria-label="Close modal"
+        >
+          <X className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+        </button>
+
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">Event Details</h2>
-          <button
-            onClick={handleClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
+        <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-6 py-4 rounded-t-xl">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 pr-10">
+            Event Details
+          </h2>
         </div>
 
         {/* Content */}
@@ -101,7 +114,9 @@ export function EventDetailModal() {
             </h1>
             <div className="flex items-center space-x-2">
               <span className="text-gray-600">Organized by</span>
-              <span className="font-medium text-gray-900">{selectedEvent.organizer.name}</span>
+              <span className="font-medium text-gray-900">
+                {selectedEvent.organizer.name}
+              </span>
               {selectedEvent.organizer.isVerified && (
                 <Star className="h-4 w-4 text-yellow-500 fill-current" />
               )}
@@ -114,7 +129,9 @@ export function EventDetailModal() {
               <Calendar className="h-5 w-5 text-primary-600" />
               <div>
                 <p className="text-sm text-gray-600">Date & Time</p>
-                <p className="font-medium text-gray-900">{formatDate(selectedEvent.startDate)}</p>
+                <p className="font-medium text-gray-900">
+                  {formatDate(selectedEvent.startDate)}
+                </p>
               </div>
             </div>
 
@@ -122,7 +139,9 @@ export function EventDetailModal() {
               <MapPin className="h-5 w-5 text-primary-600" />
               <div>
                 <p className="text-sm text-gray-600">Location</p>
-                <p className="font-medium text-gray-900">{selectedEvent.location.address}</p>
+                <p className="font-medium text-gray-900">
+                  {selectedEvent.location.address}
+                </p>
               </div>
             </div>
 
@@ -132,7 +151,8 @@ export function EventDetailModal() {
                 <p className="text-sm text-gray-600">Attendees</p>
                 <p className="font-medium text-gray-900">
                   {selectedEvent.currentAttendees}
-                  {selectedEvent.maxAttendees && ` / ${selectedEvent.maxAttendees}`}
+                  {selectedEvent.maxAttendees &&
+                    ` / ${selectedEvent.maxAttendees}`}
                 </p>
               </div>
             </div>
@@ -141,7 +161,9 @@ export function EventDetailModal() {
               <Tag className="h-5 w-5 text-primary-600" />
               <div>
                 <p className="text-sm text-gray-600">Category</p>
-                <p className="font-medium text-gray-900">{selectedEvent.category}</p>
+                <p className="font-medium text-gray-900">
+                  {selectedEvent.category}
+                </p>
               </div>
             </div>
           </div>
@@ -158,7 +180,9 @@ export function EventDetailModal() {
 
           {/* Description */}
           <div className="mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">About this event</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">
+              About this event
+            </h3>
             <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
               {selectedEvent.description}
             </p>
@@ -182,16 +206,19 @@ export function EventDetailModal() {
           )}
 
           {/* Requirements */}
-          {selectedEvent.requirements && selectedEvent.requirements.length > 0 && (
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">Requirements</h3>
-              <ul className="list-disc list-inside space-y-1 text-gray-700">
-                {selectedEvent.requirements.map((requirement, index) => (
-                  <li key={index}>{requirement}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {selectedEvent.requirements &&
+            selectedEvent.requirements.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                  Requirements
+                </h3>
+                <ul className="list-disc list-inside space-y-1 text-gray-700">
+                  {selectedEvent.requirements.map((requirement, index) => (
+                    <li key={index}>{requirement}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3">
@@ -202,9 +229,9 @@ export function EventDetailModal() {
               size="lg"
             >
               {isJoining ? (
-                'Joining...'
+                "Joining..."
               ) : hasJoined ? (
-                '✓ Joined'
+                "✓ Joined"
               ) : selectedEvent.price > 0 ? (
                 <>
                   <Ticket className="h-4 w-4 mr-2" />
@@ -261,5 +288,5 @@ export function EventDetailModal() {
         </div>
       </div>
     </div>
-  )
+  );
 }

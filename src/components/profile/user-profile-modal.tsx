@@ -1,17 +1,17 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useAuthStore } from '@/stores/auth-store'
-import { useGamificationStore } from '@/stores/gamification-store'
-import { useGamificationSettings } from '@/stores/gamification-settings-store'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/lib/gamification'
-import { 
-  User, 
-  Calendar, 
-  MapPin, 
-  Trophy, 
-  Star, 
+import { useState } from "react";
+import { useAuthStore } from "@/stores/auth-store";
+import { useGamificationStore } from "@/stores/gamification-store";
+import { useGamificationSettings } from "@/stores/gamification-settings-store";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/lib/gamification";
+import {
+  User,
+  Calendar,
+  MapPin,
+  Trophy,
+  Star,
   MessageCircle,
   Users,
   Settings,
@@ -19,53 +19,87 @@ import {
   Crown,
   Target,
   Award,
-  X
-} from 'lucide-react'
+  X,
+} from "lucide-react";
 
 interface UserProfileModalProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
-  const [activeTab, setActiveTab] = useState<'overview' | 'badges' | 'achievements' | 'settings'>('overview')
-  const { user, logout } = useAuthStore()
-  const { userStats, badges, achievements, notifications } = useGamificationStore()
-  const { isEnabled: gamificationEnabled, showBadges, showProgress } = useGamificationSettings()
+  const [activeTab, setActiveTab] = useState<
+    "overview" | "badges" | "achievements" | "settings"
+  >("overview");
+  const { user, logout } = useAuthStore();
+  const { userStats, badges, achievements, notifications } =
+    useGamificationStore();
+  const {
+    isEnabled: gamificationEnabled,
+    showBadges,
+    showProgress,
+  } = useGamificationSettings();
 
-  if (!isOpen || !user) return null
+  if (!isOpen || !user) return null;
 
   const handleLogout = () => {
-    logout()
-    onClose()
-  }
+    logout();
+    onClose();
+  };
 
-  const getBadgesByRarity = (rarity: Badge['rarity']) => {
-    return badges.filter(badge => badge.rarity === rarity)
-  }
+  const getBadgesByRarity = (rarity: Badge["rarity"]) => {
+    return badges.filter((badge) => badge.rarity === rarity);
+  };
 
-  const getRarityColor = (rarity: Badge['rarity']) => {
+  const getRarityColor = (rarity: Badge["rarity"]) => {
     switch (rarity) {
-      case 'common': return 'border-gray-300 bg-gray-50'
-      case 'rare': return 'border-blue-300 bg-blue-50'
-      case 'epic': return 'border-purple-300 bg-purple-50'
-      case 'legendary': return 'border-yellow-300 bg-yellow-50'
-      default: return 'border-gray-300 bg-gray-50'
+      case "common":
+        return "border-gray-300 bg-gray-50";
+      case "rare":
+        return "border-blue-300 bg-blue-50";
+      case "epic":
+        return "border-purple-300 bg-purple-50";
+      case "legendary":
+        return "border-yellow-300 bg-yellow-50";
+      default:
+        return "border-gray-300 bg-gray-50";
     }
-  }
+  };
 
-  const levelProgress = ((userStats.totalPoints % 300) / 300) * 100
+  const levelProgress = ((userStats.totalPoints % 300) / 300) * 100;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="relative bg-white dark:bg-gray-900 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scale-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button - Top Right Corner */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+          className="absolute top-4 right-4 z-50 p-2 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full shadow-lg transition-all hover:scale-110 hover:rotate-90 duration-200"
+          aria-label="Close modal"
+        >
+          <X className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+        </button>
+
         {/* Header */}
-        <div className="bg-gradient-to-r from-primary-500 to-primary-600 text-white p-6 rounded-t-lg">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center space-x-4">
+        <div className="bg-gradient-to-r from-primary-500 to-primary-600 text-white p-6 rounded-t-xl">
+          <div className="flex items-start">
+            <div className="flex items-center space-x-4 pr-10">
               <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-2xl font-bold">
                 {user.avatar ? (
-                  <img src={user.avatar} alt={user.name} className="w-16 h-16 rounded-full object-cover" />
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-16 h-16 rounded-full object-cover"
+                  />
                 ) : (
                   user.name[0]?.toUpperCase()
                 )}
@@ -91,12 +125,6 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
                 </div>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-full transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
           </div>
 
           {/* Level Progress */}
@@ -106,7 +134,7 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
               <span>{Math.round(levelProgress)}%</span>
             </div>
             <div className="w-full bg-white/20 rounded-full h-2">
-              <div 
+              <div
                 className="bg-white rounded-full h-2 transition-all duration-300"
                 style={{ width: `${levelProgress}%` }}
               />
@@ -117,20 +145,22 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
         {/* Tab Navigation */}
         <div className="flex border-b border-gray-200">
           {[
-            { id: 'overview', label: 'Overview', icon: User },
-            ...(gamificationEnabled ? [
-              { id: 'badges', label: 'Badges', icon: Award },
-              { id: 'achievements', label: 'Achievements', icon: Target }
-            ] : []),
-            { id: 'settings', label: 'Settings', icon: Settings }
-          ].map(tab => (
+            { id: "overview", label: "Overview", icon: User },
+            ...(gamificationEnabled
+              ? [
+                  { id: "badges", label: "Badges", icon: Award },
+                  { id: "achievements", label: "Achievements", icon: Target },
+                ]
+              : []),
+            { id: "settings", label: "Settings", icon: Settings },
+          ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center space-x-2 px-4 py-3 text-sm font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'text-primary-600 border-b-2 border-primary-600 bg-primary-50'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? "text-primary-600 border-b-2 border-primary-600 bg-primary-50"
+                  : "text-gray-500 hover:text-gray-700"
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -141,28 +171,36 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
 
         {/* Tab Content */}
         <div className="p-6">
-          {activeTab === 'overview' && (
+          {activeTab === "overview" && (
             <div className="space-y-6">
               {/* Stats Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-gray-50 rounded-lg p-4 text-center">
                   <Calendar className="h-6 w-6 text-primary-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-gray-900">{userStats.eventsAttended}</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {userStats.eventsAttended}
+                  </div>
                   <div className="text-sm text-gray-600">Events Attended</div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4 text-center">
                   <Trophy className="h-6 w-6 text-primary-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-gray-900">{userStats.eventsCreated}</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {userStats.eventsCreated}
+                  </div>
                   <div className="text-sm text-gray-600">Events Created</div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4 text-center">
                   <MessageCircle className="h-6 w-6 text-primary-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-gray-900">{userStats.messagesPosted}</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {userStats.messagesPosted}
+                  </div>
                   <div className="text-sm text-gray-600">Messages Posted</div>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-4 text-center">
                   <Users className="h-6 w-6 text-primary-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-gray-900">{userStats.friendsMade}</div>
+                  <div className="text-2xl font-bold text-gray-900">
+                    {userStats.friendsMade}
+                  </div>
                   <div className="text-sm text-gray-600">Friends Made</div>
                 </div>
               </div>
@@ -175,7 +213,7 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
                 </h3>
                 {userStats.citiesVisited.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
-                    {userStats.citiesVisited.map(city => (
+                    {userStats.citiesVisited.map((city) => (
                       <span
                         key={city}
                         className="bg-primary-100 text-primary-800 px-3 py-1 rounded-full text-sm"
@@ -185,7 +223,9 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No cities visited yet. Attend events to start exploring!</p>
+                  <p className="text-gray-500 text-sm">
+                    No cities visited yet. Attend events to start exploring!
+                  </p>
                 )}
               </div>
 
@@ -197,29 +237,36 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
                 </h3>
                 {badges.length > 0 ? (
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
-                    {badges.slice(-6).map(badge => (
+                    {badges.slice(-6).map((badge) => (
                       <div
                         key={badge.id}
                         className={`border-2 rounded-lg p-3 text-center ${getRarityColor(badge.rarity)}`}
                         title={badge.description}
                       >
                         <div className="text-2xl mb-1">{badge.icon}</div>
-                        <div className="text-xs font-medium text-gray-700">{badge.name}</div>
+                        <div className="text-xs font-medium text-gray-700">
+                          {badge.name}
+                        </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-sm">No badges earned yet. Start attending events to unlock achievements!</p>
+                  <p className="text-gray-500 text-sm">
+                    No badges earned yet. Start attending events to unlock
+                    achievements!
+                  </p>
                 )}
               </div>
             </div>
           )}
 
-          {activeTab === 'badges' && (
+          {activeTab === "badges" && (
             <div className="space-y-6">
-              {['legendary', 'epic', 'rare', 'common'].map(rarity => {
-                const rarityBadges = getBadgesByRarity(rarity as Badge['rarity'])
-                if (rarityBadges.length === 0) return null
+              {["legendary", "epic", "rare", "common"].map((rarity) => {
+                const rarityBadges = getBadgesByRarity(
+                  rarity as Badge["rarity"]
+                );
+                if (rarityBadges.length === 0) return null;
 
                 return (
                   <div key={rarity}>
@@ -227,40 +274,54 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
                       {rarity} Badges ({rarityBadges.length})
                     </h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      {rarityBadges.map(badge => (
+                      {rarityBadges.map((badge) => (
                         <div
                           key={badge.id}
                           className={`border-2 rounded-lg p-4 ${getRarityColor(badge.rarity)}`}
                         >
-                          <div className="text-3xl mb-2 text-center">{badge.icon}</div>
-                          <div className="text-sm font-medium text-gray-900 mb-1">{badge.name}</div>
-                          <div className="text-xs text-gray-600 mb-2">{badge.description}</div>
+                          <div className="text-3xl mb-2 text-center">
+                            {badge.icon}
+                          </div>
+                          <div className="text-sm font-medium text-gray-900 mb-1">
+                            {badge.name}
+                          </div>
+                          <div className="text-xs text-gray-600 mb-2">
+                            {badge.description}
+                          </div>
                           {badge.unlockedAt && (
                             <div className="text-xs text-gray-500">
-                              Unlocked {new Date(badge.unlockedAt).toLocaleDateString()}
+                              Unlocked{" "}
+                              {new Date(badge.unlockedAt).toLocaleDateString()}
                             </div>
                           )}
                         </div>
                       ))}
                     </div>
                   </div>
-                )
+                );
               })}
 
               {badges.length === 0 && (
                 <div className="text-center py-12">
                   <Trophy className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No Badges Yet</h3>
-                  <p className="text-gray-500">Start attending events and engaging with the community to earn badges!</p>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">
+                    No Badges Yet
+                  </h3>
+                  <p className="text-gray-500">
+                    Start attending events and engaging with the community to
+                    earn badges!
+                  </p>
                 </div>
               )}
             </div>
           )}
 
-          {activeTab === 'settings' && (
+          {activeTab === "settings" && (
             <div className="space-y-6">
               <div>
-                <h3 className="font-medium text-gray-900 mb-4">Account Settings</h3>
+                <h3 className="font-medium text-gray-900 mb-4">
+                  Account Settings
+                </h3>
                 <div className="space-y-3">
                   <Button variant="outline" className="w-full justify-start">
                     <User className="h-4 w-4 mr-2" />
@@ -292,5 +353,5 @@ export function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }
